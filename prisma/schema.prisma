@@ -1,0 +1,47 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model BenchmarkResult {
+  id                 String   @id @default(cuid())
+  modelId            String
+  modelName          String
+  testType           String   // 'text' | 'speech-to-text' | 'text-to-speech' | 'embedding' | 'rerank'
+  status             String   // 'success' | 'failed' | 'skipped'
+  skipReason         String?
+  input              String
+  output             String?
+  latencyMs          Int
+  promptTokens       Int?
+  completionTokens   Int?
+  totalTokens        Int?
+  estimatedCostUsd   Float?
+  qualityMetricName  String?
+  qualityMetricValue Float?
+  errorMessage       String?
+  createdAt          DateTime @default(now())
+
+  @@index([modelId])
+  @@index([testType])
+  @@index([status])
+}
+
+model ModelCache {
+  id                    String   @id
+  name                  String
+  description           String?
+  contextLength         Int?
+  inputModalities       String
+  outputModalities      String
+  supportedCapabilities String
+  pricingPrompt         Float?
+  pricingCompletion     Float?
+  pricingRequest        Float?
+  pricingImage          Float?
+  updatedAt             DateTime @updatedAt
+}
